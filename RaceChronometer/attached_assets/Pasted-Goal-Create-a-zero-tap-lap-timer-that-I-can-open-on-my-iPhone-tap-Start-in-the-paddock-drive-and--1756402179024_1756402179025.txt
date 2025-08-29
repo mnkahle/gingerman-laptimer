@@ -1,0 +1,55 @@
+Goal
+Create a zero-tap lap timer that I can open on my iPhone, tap Start in the paddock, drive, and have laps auto-detected at Gingerman Raceway via GPS crossing of the start/finish line.
+
+Must-haves
+	1.	Auto lap detection using a virtual Start/Finish (S/F) line:
+	•	Center point: lat 42.40802332308087, lon -86.14049235145103.
+	•	The line is east–west and should extend ±40 ft (≈ 12.192 m) from the center to make two endpoints.
+	•	Detect a lap when GPS crosses from one side of that line to the other, within a gate width (default 25 m).
+	•	Min lap time filter: default 60 seconds so pits/yellow don’t double-count.
+	2.	Hands-free operation on track:
+	•	I only tap Start before the session and Stop after. No on-track taps.
+	•	Keep screen awake (Wake Lock API if supported).
+	3.	UI (single page):
+	•	Big running timer at top.
+	•	Status line with GPS info (speed if available).
+	•	Three small stat cards: Best, Average, Last lap.
+	•	List of laps with time and delta vs best.
+	•	Controls: Start / Stop, Export CSV, Copy Times.
+	•	A “Calibration” card with:
+	•	Gate width (m) number input (default 25).
+	•	Min lap (s) number input (default 60).
+	•	Preset: Gingerman S/F (sets the S/F from the coordinates above).
+	•	(Optional) “Set SF A/B from current GPS” buttons if I want to redefine the line at other tracks.
+	4.	Tech details
+	•	Compute endpoints from the center using local meters-per-degree (lon scale = 111320 * cos(lat); lat scale = 111320).
+	•	Use an equirectangular local projection around the center for side tests:
+	•	Convert A, B, current position P to (x, y) meters.
+	•	Determine side using the sign of cross product of (B−A) × (P−A).
+	•	A crossing = side changes (non-zero to opposite sign) with distance to segment ≤ gate width.
+	•	Request geolocation with { enableHighAccuracy: true, maximumAge: 250, timeout: 5000 }.
+	•	Vibrate and small beep on lap detection (if supported).
+	5.	PWA-ready (so I can Add to Home Screen):
+	•	Include manifest.json (name, icons, display: standalone, orientation: portrait, theme/background colors).
+	•	Minimal service-worker.js that just enables install/offline shell (cache index + assets).
+	•	Link the manifest and register the SW.
+	6.	Deployment
+	•	It must run on Replit over HTTPS and work on iOS Safari.
+	•	Provide the hosted URL at the end.
+
+File structure
+	•	index.html – UI layout and high-level wiring.
+	•	style.css – Mobile-first dark theme, large buttons, tabular numerals.
+	•	app.js – All logic: GPS watch, projection math, side-cross detection, timing, stats, CSV export, copy to clipboard.
+	•	manifest.json – PWA metadata.
+	•	service-worker.js – Cache the app shell.
+	•	icons/ – Generate simple PWA icons (e.g., 192, 512).
+
+UX details
+	•	Big timer font; everything glove-friendly.
+	•	Top pills showing: GPS speed (mph if available), Wake Lock status, Battery % (if available).
+	•	Show “Gingerman preset loaded” after I press the preset button.
+	•	Defaults: Gate width 25 m; Min lap 60 s.
+	•	On lap: add to list, update Best/Avg/Last; show delta vs best as +/− with color.
+
+Copy-ready constants
